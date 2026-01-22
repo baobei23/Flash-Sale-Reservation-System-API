@@ -3,12 +3,25 @@ package main
 import (
 	"log"
 
+	_ "github.com/baobei23/flash-sale-reservation-system-api/docs"
 	"github.com/baobei23/flash-sale-reservation-system-api/internal/api"
 	"github.com/baobei23/flash-sale-reservation-system-api/internal/db"
 	"github.com/baobei23/flash-sale-reservation-system-api/internal/env"
 	_ "github.com/jackc/pgx/v5/stdlib"
 )
 
+//	@title			Flash Sale Reservation System API
+//	@description	API for Flash Sale Reservation System, a system for managing flash sales
+//	@termsOfService	http://swagger.io/terms/
+
+//	@contact.name	API Support
+//	@contact.url	http://www.swagger.io/support
+//	@contact.email	support@swagger.io
+
+//	@license.name	Apache 2.0
+//	@license.url	http://www.apache.org/licenses/LICENSE-2.0.html
+
+// @BasePath	/
 func main() {
 
 	cfg := api.Config{

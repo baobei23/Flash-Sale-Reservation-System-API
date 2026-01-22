@@ -1,0 +1,15 @@
+basePath: /
+info:
+  contact:
+    email: support@swagger.io
+    name: API Support
+    url: http://www.swagger.io/support
+  description: API for Flash Sale Reservation System, a system for managing flash
+    sales
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  termsOfService: http://swagger.io/terms/
+  title: Flash Sale Reservation System API
+paths: {}
+swagger: "2.0"
