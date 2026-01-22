@@ -6,4 +6,12 @@ type Application struct {
 
 type Config struct {
 	Port string
+	Db   DbConfig
+}
+
+type DbConfig struct {
+	Addr         string
+	MaxOpenConns int
+	MaxIdleConns int
+	MaxIdleTime  string
 }
