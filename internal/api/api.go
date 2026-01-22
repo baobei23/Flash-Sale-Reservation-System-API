@@ -1,12 +1,16 @@
 package api
 
+import "github.com/baobei23/flash-sale-reservation-system-api/internal/ratelimiter"
+
 type Application struct {
-	Config Config
+	Config      Config
+	RateLimiter ratelimiter.Limiter
 }
 
 type Config struct {
-	Port string
-	Db   DbConfig
+	Port        string
+	Db          DbConfig
+	RateLimiter ratelimiter.Config
 }
 
 type DbConfig struct {

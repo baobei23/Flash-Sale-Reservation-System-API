@@ -2,11 +2,13 @@ package main
 
 import (
 	"log"
+	"time"
 
 	_ "github.com/baobei23/flash-sale-reservation-system-api/docs"
 	"github.com/baobei23/flash-sale-reservation-system-api/internal/api"
 	"github.com/baobei23/flash-sale-reservation-system-api/internal/db"
 	"github.com/baobei23/flash-sale-reservation-system-api/internal/env"
+	"github.com/baobei23/flash-sale-reservation-system-api/internal/ratelimiter"
 	_ "github.com/jackc/pgx/v5/stdlib"
 )
 
@@ -32,6 +34,11 @@ func main() {
 			MaxIdleConns: env.GetInt("DB_MAX_IDLE_CONNS", 25),
 			MaxIdleTime:  env.GetString("DB_MAX_IDLE_TIME", "15m"),
 		},
+		RateLimiter: ratelimiter.Config{
+			RequestsPerTimeFrame: env.GetInt("RATELIMITER_REQUESTS_COUNT", 20),
+			TimeFrame:            time.Second * 5,
+			Enabled:              env.GetBool("RATE_LIMITER_ENABLED", true),
+		},
 	}
 
 	// Main Database
@@ -48,9 +55,16 @@ func main() {
 	defer db.Close()
 	log.Println("database connection pool established")
 
+	// Rate limiter
+	rateLimiter := ratelimiter.NewFixedWindowLimiter(
+		cfg.RateLimiter.RequestsPerTimeFrame,
+		cfg.RateLimiter.TimeFrame,
+	)
+
 	//application
 	app := &api.Application{
-		Config: cfg,
+		Config:      cfg,
+		RateLimiter: rateLimiter,
 	}
 
 	mux := app.Mount()
