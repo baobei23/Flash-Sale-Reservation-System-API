@@ -11,7 +11,6 @@ CREATE TABLE IF NOT EXISTS roles (
 --users table
 CREATE TABLE users (
     id BIGSERIAL PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
     email CITEXT NOT NULL UNIQUE,
     password bytea NOT NULL,
     role_id BIGINT NOT NULL REFERENCES roles(id) DEFAULT 1,
