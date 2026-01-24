@@ -24,6 +24,7 @@ func (app *Application) Mount() http.Handler {
 	router.GET("/health", app.HealthCheck)
 
 	router.POST("/auth/register", app.Register)
+	router.POST("/auth/login", app.Login)
 
 	return router
 }

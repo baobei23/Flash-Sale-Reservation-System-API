@@ -6,9 +6,11 @@ import (
 
 	_ "github.com/baobei23/flash-sale-reservation-system-api/docs"
 	"github.com/baobei23/flash-sale-reservation-system-api/internal/api"
+	"github.com/baobei23/flash-sale-reservation-system-api/internal/auth"
 	"github.com/baobei23/flash-sale-reservation-system-api/internal/db"
 	"github.com/baobei23/flash-sale-reservation-system-api/internal/env"
 	"github.com/baobei23/flash-sale-reservation-system-api/internal/ratelimiter"
+	"github.com/baobei23/flash-sale-reservation-system-api/internal/repository"
 	_ "github.com/jackc/pgx/v5/stdlib"
 )
 
@@ -39,6 +41,11 @@ func main() {
 			TimeFrame:            time.Second * 5,
 			Enabled:              env.GetBool("RATE_LIMITER_ENABLED", true),
 		},
+		Auth: api.AuthConfig{
+			Secret: env.GetString("AUTH_SECRET", "example-secret"),
+			Exp:    time.Hour * 24,
+			Iss:    env.GetString("AUTH_ISS", "flash-sale-reservation-system"),
+		},
 	}
 
 	// Main Database
@@ -61,10 +68,22 @@ func main() {
 		cfg.RateLimiter.TimeFrame,
 	)
 
+	// Authenticator
+	authenticator := auth.NewJWTAuthenticator(
+		cfg.Auth.Secret,
+		cfg.Auth.Iss,
+		cfg.Auth.Iss,
+	)
+
+	// Repository
+	repository := repository.NewRepository(db)
+
 	//application
 	app := &api.Application{
-		Config:      cfg,
-		RateLimiter: rateLimiter,
+		Config:        cfg,
+		RateLimiter:   rateLimiter,
+		Authenticator: authenticator,
+		Repository:    repository,
 	}
 
 	mux := app.Mount()

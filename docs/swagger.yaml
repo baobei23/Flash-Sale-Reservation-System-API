@@ -24,6 +24,37 @@ info:
   termsOfService: http://swagger.io/terms/
   title: Flash Sale Reservation System API
 paths:
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Login a user with email and password
+      parameters:
+      - description: Login payload
+        in: body
+        name: payload
+        required: true
+        schema:
+          $ref: '#/definitions/api.authPayload'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Token
+          schema:
+            type: string
+        "400":
+          description: Bad Request
+          schema: {}
+        "401":
+          description: Unauthorized
+          schema: {}
+        "500":
+          description: Internal Server Error
+          schema: {}
+      summary: Login a user
+      tags:
+      - auth
   /auth/register:
     post:
       consumes:
@@ -43,6 +74,9 @@ paths:
           description: user created successfully
           schema:
             type: string
+        "400":
+          description: Bad Request
+          schema: {}
         "409":
           description: Conflict
           schema: {}

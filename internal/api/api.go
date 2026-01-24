@@ -1,6 +1,8 @@
 package api
 
 import (
+	"time"
+
 	"github.com/baobei23/flash-sale-reservation-system-api/internal/auth"
 	"github.com/baobei23/flash-sale-reservation-system-api/internal/ratelimiter"
 	"github.com/baobei23/flash-sale-reservation-system-api/internal/repository"
@@ -17,6 +19,7 @@ type Config struct {
 	Port        string
 	Db          DbConfig
 	RateLimiter ratelimiter.Config
+	Auth        AuthConfig
 }
 
 type DbConfig struct {
@@ -24,4 +27,10 @@ type DbConfig struct {
 	MaxOpenConns int
 	MaxIdleConns int
 	MaxIdleTime  string
+}
+
+type AuthConfig struct {
+	Secret string
+	Exp    time.Duration
+	Iss    string
 }
