@@ -1,10 +1,16 @@
 package api
 
-import "github.com/baobei23/flash-sale-reservation-system-api/internal/ratelimiter"
+import (
+	"github.com/baobei23/flash-sale-reservation-system-api/internal/auth"
+	"github.com/baobei23/flash-sale-reservation-system-api/internal/ratelimiter"
+	"github.com/baobei23/flash-sale-reservation-system-api/internal/repository"
+)
 
 type Application struct {
-	Config      Config
-	RateLimiter ratelimiter.Limiter
+	Config        Config
+	RateLimiter   ratelimiter.Limiter
+	Authenticator auth.Authenticator
+	Repository    repository.Repository
 }
 
 type Config struct {
