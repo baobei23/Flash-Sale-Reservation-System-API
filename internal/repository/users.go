@@ -21,6 +21,7 @@ type User struct {
 	ID        int64     `json:"id"`
 	Email     string    `json:"email"`
 	Password  []byte    `json:"-"`
+	Role      Role      `json:"role"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 }
@@ -29,7 +30,7 @@ func (s *UserStore) Create(ctx context.Context, user *User) error {
 	query := `
 		INSERT INTO users (email, password, created_at) VALUES 
     ($1, $2, NOW())
-    RETURNING id, created_at
+    RETURNING id, created_at, updated_at
 	`
 
 	ctx, cancel := context.WithTimeout(ctx, QueryTimeoutDuration)
@@ -43,6 +44,7 @@ func (s *UserStore) Create(ctx context.Context, user *User) error {
 	).Scan(
 		&user.ID,
 		&user.CreatedAt,
+		&user.UpdatedAt,
 	)
 	if err != nil {
 		var pgErr *pgconn.PgError
@@ -57,7 +59,10 @@ func (s *UserStore) Create(ctx context.Context, user *User) error {
 
 func (s *UserStore) GetByID(ctx context.Context, id int64) (*User, error) {
 	query := `
-		SELECT id, email, password, created_at FROM users WHERE id = $1`
+		SELECT users.id, users.email, users.password, users.created_at, users.updated_at, roles.id, roles.name, roles.level, roles.description
+		FROM users
+		JOIN roles ON users.role_id = roles.id
+		WHERE users.id = $1`
 
 	ctx, cancel := context.WithTimeout(ctx, QueryTimeoutDuration)
 	defer cancel()
@@ -68,6 +73,11 @@ func (s *UserStore) GetByID(ctx context.Context, id int64) (*User, error) {
 		&user.Email,
 		&user.Password,
 		&user.CreatedAt,
+		&user.UpdatedAt,
+		&user.Role.ID,
+		&user.Role.Name,
+		&user.Role.Level,
+		&user.Role.Description,
 	)
 	if err != nil {
 		switch err {
@@ -83,7 +93,10 @@ func (s *UserStore) GetByID(ctx context.Context, id int64) (*User, error) {
 
 func (s *UserStore) GetByEmail(ctx context.Context, email string) (*User, error) {
 	query := `
-		SELECT id, email, password, created_at FROM users WHERE email = $1`
+		SELECT users.id, users.email, users.password, users.created_at, users.updated_at, roles.id, roles.name, roles.level, roles.description
+		FROM users
+		JOIN roles ON users.role_id = roles.id
+		WHERE users.email = $1`
 
 	ctx, cancel := context.WithTimeout(ctx, QueryTimeoutDuration)
 	defer cancel()
@@ -94,6 +107,11 @@ func (s *UserStore) GetByEmail(ctx context.Context, email string) (*User, error)
 		&user.Email,
 		&user.Password,
 		&user.CreatedAt,
+		&user.UpdatedAt,
+		&user.Role.ID,
+		&user.Role.Name,
+		&user.Role.Level,
+		&user.Role.Description,
 	)
 	if err != nil {
 		switch err {
