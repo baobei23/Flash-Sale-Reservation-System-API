@@ -14,8 +14,8 @@ CREATE TABLE users (
     email CITEXT NOT NULL UNIQUE,
     password bytea NOT NULL,
     role_id BIGINT NOT NULL REFERENCES roles(id) DEFAULT 1,
-    created_at TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT NOW()
+    created_at TIMESTAMPTZ,
+    updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 --items table
@@ -25,8 +25,8 @@ CREATE TABLE items (
     description TEXT,
     price DECIMAL(12,2) NOT NULL,
     stock INT NOT NULL CHECK (stock >= 0),
-    created_at TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT NOW()
+    created_at TIMESTAMPTZ,
+    updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 --reservations table
@@ -38,9 +38,9 @@ CREATE TABLE reservations (
     status VARCHAR(20) NOT NULL DEFAULT 'reserved', CHECK (
         status IN ('reserved', 'checked_out', 'expired')
     ),
-    expires_at TIMESTAMP NOT NULL,
-    created_at TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT NOW()
+    expires_at TIMESTAMPTZ NOT NULL,
+    created_at TIMESTAMPTZ,
+    updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 CREATE INDEX idx_items_stock ON items(stock);
