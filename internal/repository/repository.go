@@ -15,7 +15,7 @@ var (
 
 type Repository struct {
 	User interface {
-		//GetByID(context.Context, int64) (*User, error)
+		GetByID(context.Context, int64) (*User, error)
 		GetByEmail(context.Context, string) (*User, error)
 		Create(context.Context, *User) error
 		//Delete(context.Context, int64) error

@@ -18,7 +18,7 @@ import (
 func (app *Application) Mount() http.Handler {
 
 	router := gin.Default()
-	router.Use(app.RateLimiterMiddleware())
+	router.Use(app.rateLimiterMiddleware())
 
 	router.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerfiles.Handler))
 	router.GET("/health", app.HealthCheck)
