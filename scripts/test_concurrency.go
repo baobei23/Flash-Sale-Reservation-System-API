@@ -135,8 +135,8 @@ func reserveItem(itemID int64, quantity int, token string, userID int) {
 	defer resp.Body.Close()
 
 	if resp.StatusCode == http.StatusCreated {
-		fmt.Printf("✅ [User %d] SUCCESS - Response: %s\n", userID, resp.Status)
+		fmt.Printf("[SUCCESS] [User %d] - Response: %s\n", userID, resp.Status)
 	} else {
-		fmt.Printf("❌ [User %d] FAILED - Response: %s\n", userID, resp.Status)
+		fmt.Printf("[FAILED]  [User %d] - Response: %s\n", userID, resp.Status)
 	}
 }

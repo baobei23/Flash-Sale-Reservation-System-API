@@ -14,6 +14,7 @@ type ReservationService struct {
 	repo           repository.Repository
 	rdb            *redis.Client
 	expiryDuration time.Duration
+	nowFunc        func() time.Time
 }
 
 func NewReservationService(repo repository.Repository, rdb *redis.Client, cfg ReservationConfig) *ReservationService {
@@ -21,6 +22,7 @@ func NewReservationService(repo repository.Repository, rdb *redis.Client, cfg Re
 		repo:           repo,
 		rdb:            rdb,
 		expiryDuration: cfg.ExpiryDuration,
+		nowFunc:        time.Now,
 	}
 }
 
@@ -76,7 +78,7 @@ func (s *ReservationService) ListAll(ctx context.Context) ([]repository.Reservat
 
 func (s *ReservationService) ExpireReservations(ctx context.Context) (int, error) {
 
-	now := time.Now().Unix()
+	now := s.nowFunc().Unix()
 	idsStr, err := s.rdb.ZRangeByScore(ctx, "reservations:expiry", &redis.ZRangeBy{
 		Min: "-inf",
 		Max: fmt.Sprintf("%d", now),

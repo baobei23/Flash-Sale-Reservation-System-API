@@ -15,15 +15,26 @@ dan autentikasi JWT.
 
 ### 1. Konfigurasi Environment Variables
 
-Sebelum menjalankan aplikasi, pastikan environment variables sudah ter-load.
-Anda bisa menggunakan [direnv](https://direnv.net/) dengan file `.envrc`
-(direkomendasikan) atau export manual di terminal.
+`.envrc` dibutuhkan oleh konfigurasi Docker Compose.
+
+Salin file contoh ke `.envrc`:
 
 ```bash
-# Contoh export manual (jika tidak pakai direnv)
-export DB_ADDR="postgres://user:pass@localhost:5432/db_name?sslmode=disable"
-export REDIS_ADDR="localhost:6379"
-# ... dst (lihat bagian Environment Variables dibawah)
+cp .envrc.example .envrc
+```
+
+Selanjutnya, export environment variables tersebut ke terminal.
+
+**Opsi A: Menggunakan [direnv](https://direnv.net/)**
+
+```bash
+direnv allow .
+```
+
+**Opsi B: Manual**
+
+```bash
+source .envrc
 ```
 
 ### 2. Siapkan Infrastruktur (Database & Redis)
@@ -171,6 +182,32 @@ sequenceDiagram
     pernah minus.
 3.  **Result Handling**: Repository mengecek `RowsAffected`. Jika 0, berarti
     gagal (overselling/race condition) dan transaksi rollback.
+
+## Testing Concurrency
+
+Untuk memverifikasi bahwa sistem aman dari race condition (overselling), Anda
+bisa menggunakan script pengujian beban yang tersedia.
+
+1.  **Nonaktifkan Rate Limiter** Ubah konfigurasi di `.envrc` atau environment
+    variables agar rate limiter tidak memblokir request pengujian kita:
+
+    ```bash
+    export RATELIMITER_ENABLED=false
+    export RESERVE_RATELIMITER_ENABLED=false
+    ```
+
+    _Jangan lupa restart aplikasi jika sudah berjalan._
+
+2.  **Jalankan Script Test** Script ini akan mensimulasikan 20 user melakukan
+    pemesanan barang yang sama secara bersamaan.
+
+    ```bash
+    go run scripts/test_concurrency.go
+    ```
+
+    Perhatikan outputnya. Anda akan melihat beberapa request berhasil
+    ([SUCCESS]) dan sisanya gagal ([FAILED]) dengan status conflict/habis, namun
+    stok di database dipastikan tidak akan minus.
 
 ## Known Limitations
 
