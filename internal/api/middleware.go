@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/baobei23/flash-sale-reservation-system-api/internal/repository"
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
 )
@@ -44,16 +45,37 @@ func (app *Application) authTokenMiddleware() gin.HandlerFunc {
 		}
 		userID := int64(sub)
 
-		// ctx := c.Request.Context()
-		// user, err := app.Repository.User.GetByID(ctx, sub)
-		// if err != nil {
-		// 	c.JSON(http.StatusUnauthorized, gin.H{"error": "user not found"})
-		// 	c.Abort()
-		// 	return
-		// }
+		roleName, _ := claims["role"].(string)
+		roleLevelFloat, _ := claims["role_level"].(float64)
+		roleLevel := int(roleLevelFloat)
 
-		// c.Set("user", user)
+		user := &repository.User{
+			ID: userID,
+			Role: repository.Role{
+				Name:  roleName,
+				Level: roleLevel,
+			},
+		}
+
 		c.Set("userID", userID)
+		setUserInContext(c, user)
+
+		c.Next()
+	}
+}
+
+func (app *Application) requireRole(roleName string) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		user, ok := getUserFromContext(c)
+		if !ok || user == nil {
+			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "missing user context"})
+			return
+		}
+
+		if user.Role.Name != roleName {
+			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "insufficient permissions"})
+			return
+		}
 
 		c.Next()
 	}
@@ -63,6 +85,21 @@ func (app *Application) rateLimiterMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		if app.Config.RateLimiter.Enabled {
 			allow, retryAfter := app.RateLimiter.Allow(c.ClientIP())
+			if !allow {
+				c.JSON(http.StatusTooManyRequests, gin.H{"error": "Rate limit exceeded", "retry_after": retryAfter.String()})
+				c.Abort()
+				return
+			}
+		}
+
+		c.Next()
+	}
+}
+
+func (app *Application) reserveRateLimiterMiddleware() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		if app.Config.ReserveLimiter.Enabled {
+			allow, retryAfter := app.ReserveLimiter.Allow(c.ClientIP())
 			if !allow {
 				c.JSON(http.StatusTooManyRequests, gin.H{"error": "Rate limit exceeded", "retry_after": retryAfter.String()})
 				c.Abort()

@@ -2,12 +2,9 @@ package api
 
 import (
 	"net/http"
-	"time"
 
 	"github.com/baobei23/flash-sale-reservation-system-api/internal/repository"
 	"github.com/gin-gonic/gin"
-	"github.com/golang-jwt/jwt/v5"
-	"golang.org/x/crypto/bcrypt"
 )
 
 type authPayload struct {
@@ -35,20 +32,9 @@ func (app *Application) Register(c *gin.Context) {
 		return
 	}
 
-	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(payload.Password), bcrypt.DefaultCost)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-
-	user := &repository.User{
-		Email:    payload.Email,
-		Password: hashedPassword,
-	}
-
 	ctx := c.Request.Context()
 
-	err = app.Repository.User.Create(ctx, user)
+	err := app.Services.Auth.Register(ctx, payload.Email, payload.Password)
 	if err != nil {
 		switch err {
 		case repository.ErrDuplicateEmail:
@@ -83,7 +69,7 @@ func (app *Application) Login(c *gin.Context) {
 		return
 	}
 
-	user, err := app.Repository.User.GetByEmail(c.Request.Context(), payload.Email)
+	token, err := app.Services.Auth.Login(c.Request.Context(), payload.Email, payload.Password)
 	if err != nil {
 		switch err {
 		case repository.ErrNotFound:
@@ -93,27 +79,6 @@ func (app *Application) Login(c *gin.Context) {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 			return
 		}
-	}
-
-	err = bcrypt.CompareHashAndPassword(user.Password, []byte(payload.Password))
-	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "invalid credentials"})
-		return
-	}
-
-	claims := jwt.MapClaims{
-		"sub": user.ID,
-		"exp": time.Now().Add(app.Config.Auth.Exp).Unix(),
-		"iat": time.Now().Unix(),
-		"nbf": time.Now().Unix(),
-		"iss": app.Config.Auth.Iss,
-		"aud": app.Config.Auth.Iss,
-	}
-
-	token, err := app.Authenticator.GenerateToken(claims)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
 	}
 
 	c.JSON(http.StatusOK, gin.H{"token": token})

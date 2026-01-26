@@ -26,6 +26,19 @@ func (app *Application) Mount() http.Handler {
 	router.POST("/auth/register", app.Register)
 	router.POST("/auth/login", app.Login)
 
+	router.GET("/items", app.ListItems)
+	router.GET("/items/:id", app.GetItem)
+
+	router.POST("/items", app.authTokenMiddleware(), app.requireRole("admin"), app.CreateItem)
+
+	authenticated := router.Group("/")
+	authenticated.Use(app.authTokenMiddleware())
+	{
+		authenticated.GET("/reservations", app.ListReservations)
+		authenticated.POST("/reservations", app.reserveRateLimiterMiddleware(), app.ReserveItem)
+		authenticated.POST("/reservations/:id/checkout", app.CheckoutReservation)
+	}
+
 	return router
 }
 

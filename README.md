@@ -1,0 +1,172 @@
+## Flash Sale Reservation System API
+
+API untuk reservasi stok terbatas dengan penanganan concurrency, rate limiting,
+dan autentikasi JWT.
+
+## Setup
+
+### 1. Konfigurasi Environment Variables
+
+Sebelum menjalankan aplikasi, pastikan environment variables sudah ter-load.
+Anda bisa menggunakan [direnv](https://direnv.net/) dengan file `.envrc`
+(direkomendasikan) atau export manual di terminal.
+
+```bash
+# Contoh export manual (jika tidak pakai direnv)
+export DB_ADDR="postgres://user:pass@localhost:5432/db_name?sslmode=disable"
+export REDIS_ADDR="localhost:6379"
+# ... dst (lihat bagian Environment Variables dibawah)
+```
+
+### 2. Siapkan Infrastruktur (Database & Redis)
+
+**Opsi A: Menggunakan Docker Compose (Otomatis)**
+
+```bash
+docker-compose up -d
+```
+
+Ini akan menjalankan PostgreSQL dan Redis siap pakai.
+
+**Opsi B: Manual**
+
+- Pastikan PostgreSQL berjalan.
+- Pastikan Redis server berjalan.
+- Sesuaikan `DB_ADDR` dan `REDIS_ADDR` di environment variables.
+
+### 3. Migrasi & Seeding Data
+
+Setelah database siap, jalankan perintah berikut untuk mengisi struktur tabel
+dan data awal:
+
+```bash
+# Jalankan migrasi database
+make migrate-up
+
+# Isi data awal (50 item dummy)
+make seed
+
+# (Opsional) Buat user admin sekaligus
+make admin email=admin@example.com password=rahasia123
+```
+
+### 4. Jalankan Aplikasi
+
+Anda bisa menjalankan aplikasi menggunakan `go run` atau `air` (untuk hot-reload
+saat development).
+
+```bash
+# Cara standar
+go run ./cmd/server
+
+# Atau menggunakan Air (jika terinstall)
+air
+```
+
+## Environment Variables
+
+Salin variabel berikut ke terminal Anda atau file `.envrc`. Nilai default sudah
+tertanam di aplikasi jika dikosongkan.
+
+```bash
+# App
+export PORT=
+
+# Database
+export DB_ADDR=
+export DB_MAX_OPEN_CONNS=
+export DB_MAX_IDLE_CONNS=
+export DB_MAX_IDLE_TIME=
+
+# Redis
+export REDIS_ADDR=
+export REDIS_PASSWORD=
+export REDIS_DB=
+
+# Auth
+export AUTH_SECRET=
+export AUTH_ISS=
+
+# Rate Limiter
+export RATE_LIMITER_ENABLED=
+export RATELIMITER_REQUESTS_COUNT=
+export RESERVE_RATE_LIMITER_ENABLED=
+export RESERVE_RATELIMITER_REQUESTS_COUNT=
+
+# Reservation Logic
+export RESERVATION_EXPIRY_DURATION=
+export RESERVATION_EXPIRY_INTERVAL=
+```
+
+## Arsitektur
+
+### Diagram Struktur
+
+```mermaid
+graph TD
+    User[Client / User] -->|HTTP Request| API[API Layer / Handler]
+    API -->|Auth & Validation| Middleware
+    Middleware --> API
+    API -->|Business Logic| Service[Service Layer]
+    Service -->|Data Access Atomic| Repo[Repository Layer]
+    Repo -->|SQL Transaction| DB[(PostgreSQL)]
+    Service -->|Expiry Management| Redis[(Redis)]
+
+    subgraph "Internal App Components"
+        API
+        Middleware
+        Service
+        Repo
+    end
+```
+
+- **API Layer**: Menangani HTTP request, validasi input, dan parsing response
+  (`internal/api`).
+- **Service Layer**: Mengandung logika bisnis, seperti kalkulasi expiry,
+  koordinasi DB & Redis (`internal/service`).
+- **Repository Layer**: Satu-satunya pintu akses ke database. Mengelola
+  transaksi atomik (`internal/repository`).
+
+## Strategi Concurrency
+
+Sistem ini menggunakan **Optimistic Locking** dengan klausa `WHERE` pada level
+SQL untuk mencegah overselling tanpa perlu locking meja (table lock) yang berat.
+
+```mermaid
+sequenceDiagram
+    participant User1
+    participant User2
+    participant API
+    participant DB
+
+    Note over DB: Stock = 1
+
+    User1->>API: Reserve Item 1
+    User2->>API: Reserve Item 1 (Concurrent)
+
+    par Parallel Execution
+        API->>DB: UPDATE items SET stock = stock - 1 <br/>WHERE id = 1 AND stock >= 1
+        API->>DB: UPDATE items SET stock = stock - 1 <br/>WHERE id = 1 AND stock >= 1
+    end
+
+    DB-->>API: User1: 1 row affected (Success)
+    DB-->>API: User2: 0 row affected (Fail)
+
+    API-->>User1: 200 OK (Reservation Created)
+    API-->>User2: 409 Conflict (Out of Stock)
+
+    Note over DB: Stock = 0
+```
+
+1.  **Atomic Decrement**: Stok dikurangi langsung di query `UPDATE`.
+2.  **Safety Check**: Kondisi `AND stock >= quantity` menjamin stok tidak akan
+    pernah minus.
+3.  **Result Handling**: Repository mengecek `RowsAffected`. Jika 0, berarti
+    gagal (overselling/race condition) dan transaksi rollback.
+
+## Known Limitations
+
+- Tidak ada pagination untuk list items/reservations.
+- Scheduler berjalan in-process (belum dipisahkan ke worker/queue).
+- Unit test belum mencakup semua layer (fokus pada critical path concurrency
+  test di repository).

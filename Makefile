@@ -21,6 +21,14 @@ migrate-down:
 seed: 
 	@go run cmd/migrate/seed/main.go
 
+.PHONY: admin
+admin:
+	@if [ -z "$(email)" ] || [ -z "$(password)" ]; then \
+		echo "Error: email and password are required. Usage: make admin email=... password=..."; \
+		exit 1; \
+	fi
+	@ADMIN_EMAIL=$(email) ADMIN_PASSWORD=$(password) go run cmd/migrate/seed/main.go
+
 .PHONY: gen-docs
 gen-docs:
 	@swag init -g ./server/main.go -d cmd,internal && swag fmt
