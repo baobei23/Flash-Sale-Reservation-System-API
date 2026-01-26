@@ -59,7 +59,7 @@ func main() {
 			Iss:    env.GetString("AUTH_ISS", "flash-sale-reservation-system"),
 		},
 		Reservation: api.ReservationConfig{
-			ExpiryDuration: env.GetDuration("RESERVATION_EXPIRY_DURATION", time.Minute),
+			ExpiryDuration: env.GetDuration("RESERVATION_EXPIRY_DURATION", 15*time.Minute),
 			ExpiryInterval: env.GetDuration("RESERVATION_EXPIRY_INTERVAL", time.Minute),
 		},
 		Redis: api.RedisConfig{

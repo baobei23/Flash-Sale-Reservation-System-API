@@ -231,6 +231,8 @@ lingkungan nyata, Anda bisa menggunakan script pengujian beban yang tersedia.
 
 - Tidak ada pagination untuk list items/reservations.
 - Scheduler berjalan in-process (belum dipisahkan ke worker/queue).
+- Scheduler tidak berjalan secara real-time, dapat digantikan dengan message
+  broker agar lebih tepat waktu.
 - Unit test belum mencakup semua layer.
 
 <!-- MARKDOWN LINKS & IMAGES -->
