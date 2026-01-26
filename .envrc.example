@@ -1,0 +1,32 @@
+#API
+export PORT=":8080"
+
+
+# Database
+export DB_HOST=localhost
+export DB_PORT=5432
+export DB_USER=postgres
+export DB_PASSWORD=postgres
+export DB_NAME=flash-sale-reservation-system
+export DB_ADDR=postgres://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}?sslmode=disable
+
+# Redis 
+export REDIS_ADDR=localhost:6379
+
+# Rate Limiter
+export RATELIMITER_REQUESTS_COUNT=20
+export RATELIMITER_ENABLED=false
+export RESERVE_RATELIMITER_REQUESTS_COUNT=5
+export RESERVE_RATELIMITER_ENABLED=false
+
+# Auth
+export AUTH_SECRET=example-secret
+export AUTH_ISS=flash-sale-reservation-system
+
+# Reservation
+export RESERVATION_EXPIRY_DURATION=15m
+export RESERVATION_EXPIRY_INTERVAL=1m
+
+# Redis Auth
+export REDIS_PASSWORD=
+export REDIS_DB=0

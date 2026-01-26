@@ -1,3 +1,11 @@
+<!-- Improved compatibility of back to top link: See: https://github.com/othneildrew/Best-README-Template/pull/73 -->
+
+<a id="readme-top"></a>
+
+[![Go][go-badge]][go-url] [![Gin][gin-badge]][gin-url]
+[![PostgreSQL][postgres-badge]][postgres-url] [![Redis][redis-badge]][redis-url]
+[![Docker][docker-badge]][docker-url] [![JWT][jwt-badge]][jwt-url]
+
 ## Flash Sale Reservation System API
 
 API untuk reservasi stok terbatas dengan penanganan concurrency, rate limiting,
@@ -170,3 +178,30 @@ sequenceDiagram
 - Scheduler berjalan in-process (belum dipisahkan ke worker/queue).
 - Unit test belum mencakup semua layer (fokus pada critical path concurrency
   test di repository).
+
+<!-- MARKDOWN LINKS & IMAGES -->
+
+[go-badge]:
+  https://img.shields.io/badge/Go-00ADD8?style=for-the-badge&logo=go&logoColor=white
+[go-url]: https://go.dev/
+[gin-badge]:
+  https://img.shields.io/badge/Gin-008ECF?style=for-the-badge&logo=go&logoColor=white
+[gin-url]: https://github.com/gin-gonic/gin
+[postgres-badge]:
+  https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white
+[postgres-url]: https://www.postgresql.org/
+[redis-badge]:
+  https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white
+[redis-url]: https://redis.io/
+[docker-badge]:
+  https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white
+[docker-url]: https://www.docker.com/
+[swagger-badge]:
+  https://img.shields.io/badge/Swagger-85EA2D?style=for-the-badge&logo=swagger&logoColor=black
+[swagger-url]: https://swagger.io/
+[linkedin-badge]:
+  https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white
+[linkedin-url]: https://linkedin.com/in/ahmadreginald
+[jwt-badge]:
+  https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=JSON%20web%20tokens&logoColor=white
+[jwt-url]: https://jwt.io/
