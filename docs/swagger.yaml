@@ -197,6 +197,8 @@ paths:
         "500":
           description: Internal Server Error
           schema: {}
+      security:
+      - ApiKeyAuth: []
       summary: Create a new item
       tags:
       - items
@@ -246,6 +248,8 @@ paths:
         "500":
           description: Internal Server Error
           schema: {}
+      security:
+      - ApiKeyAuth: []
       summary: List reservations
       tags:
       - reservations
@@ -282,6 +286,8 @@ paths:
         "500":
           description: Internal Server Error
           schema: {}
+      security:
+      - ApiKeyAuth: []
       summary: Reserve an item
       tags:
       - reservations
@@ -316,7 +322,16 @@ paths:
         "500":
           description: Internal Server Error
           schema: {}
+      security:
+      - ApiKeyAuth: []
       summary: Checkout reservation
       tags:
       - reservations
+securityDefinitions:
+  ApiKeyAuth:
+    description: 'Description for what is this security definition being used for.
+      value: "Bearer {token}"'
+    in: header
+    name: Authorization
+    type: apiKey
 swagger: "2.0"

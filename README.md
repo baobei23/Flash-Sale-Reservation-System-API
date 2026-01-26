@@ -5,6 +5,7 @@
 [![Go][go-badge]][go-url] [![Gin][gin-badge]][gin-url]
 [![PostgreSQL][postgres-badge]][postgres-url] [![Redis][redis-badge]][redis-url]
 [![Docker][docker-badge]][docker-url] [![JWT][jwt-badge]][jwt-url]
+[![Swagger][swagger-badge]][swagger-url]
 
 ## Flash Sale Reservation System API
 
@@ -81,6 +82,11 @@ go run ./cmd/server
 # Atau menggunakan Air (jika terinstall)
 air
 ```
+
+Aplikasi akan berjalan di `http://localhost:8080`.
+
+**Dokumentasi API (Swagger)** Akses dokumentasi lengkap endpoint di:
+[http://localhost:8080/swagger/index.html](http://localhost:8080/swagger/index.html)
 
 ## Environment Variables
 
@@ -253,3 +259,6 @@ lingkungan nyata, Anda bisa menggunakan script pengujian beban yang tersedia.
 [jwt-badge]:
   https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=JSON%20web%20tokens&logoColor=white
 [jwt-url]: https://jwt.io/
+[swagger-badge]:
+  https://img.shields.io/badge/Swagger-85EA2D?style=for-the-badge&logo=swagger&logoColor=black
+[swagger-url]: https://swagger.io/

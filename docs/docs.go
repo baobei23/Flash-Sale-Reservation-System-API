@@ -143,6 +143,11 @@ const docTemplate = `{
                 }
             },
             "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
                 "description": "Create a new item (admin only)",
                 "consumes": [
                     "application/json"
@@ -234,6 +239,11 @@ const docTemplate = `{
         },
         "/reservations": {
             "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
                 "description": "List reservations for user, or all for admin",
                 "produces": [
                     "application/json"
@@ -263,6 +273,11 @@ const docTemplate = `{
                 }
             },
             "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
                 "description": "Reserve item with limited stock",
                 "consumes": [
                     "application/json"
@@ -317,6 +332,11 @@ const docTemplate = `{
         },
         "/reservations/{id}/checkout": {
             "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
                 "description": "Checkout a reservation that is still valid",
                 "produces": [
                     "application/json"
@@ -475,6 +495,14 @@ const docTemplate = `{
                     "type": "integer"
                 }
             }
+        }
+    },
+    "securityDefinitions": {
+        "ApiKeyAuth": {
+            "description": "Description for what is this security definition being used for. value: \"Bearer {token}\"",
+            "type": "apiKey",
+            "name": "Authorization",
+            "in": "header"
         }
     }
 }`

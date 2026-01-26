@@ -27,6 +27,7 @@ type createItemPayload struct {
 //	@Failure		401		{object}	error
 //	@Failure		403		{object}	error
 //	@Failure		500		{object}	error
+//	@Security		ApiKeyAuth
 //	@Router			/items [post]
 func (app *Application) CreateItem(c *gin.Context) {
 	var payload createItemPayload

@@ -26,6 +26,7 @@ type reserveItemPayload struct {
 //	@Failure		409		{object}	error
 //	@Failure		429		{object}	error
 //	@Failure		500		{object}	error
+//	@Security		ApiKeyAuth
 //	@Router			/reservations [post]
 func (app *Application) ReserveItem(c *gin.Context) {
 	user, ok := getUserFromContext(c)
@@ -69,6 +70,7 @@ func (app *Application) ReserveItem(c *gin.Context) {
 //	@Failure		404	{object}	error
 //	@Failure		409	{object}	error
 //	@Failure		500	{object}	error
+//	@Security		ApiKeyAuth
 //	@Router			/reservations/{id}/checkout [post]
 func (app *Application) CheckoutReservation(c *gin.Context) {
 	user, ok := getUserFromContext(c)
@@ -110,6 +112,7 @@ func (app *Application) CheckoutReservation(c *gin.Context) {
 //	@Success		200	{array}		repository.Reservation
 //	@Failure		401	{object}	error
 //	@Failure		500	{object}	error
+//	@Security		ApiKeyAuth
 //	@Router			/reservations [get]
 func (app *Application) ListReservations(c *gin.Context) {
 	user, ok := getUserFromContext(c)
