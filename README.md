@@ -183,10 +183,22 @@ sequenceDiagram
 3.  **Result Handling**: Repository mengecek `RowsAffected`. Jika 0, berarti
     gagal (overselling/race condition) dan transaksi rollback.
 
-## Testing Concurrency
+## Testing
 
-Untuk memverifikasi bahwa sistem aman dari race condition (overselling), Anda
-bisa menggunakan script pengujian beban yang tersedia.
+### 1. Unit Test
+
+Unit test digunakan untuk menguji logika bisnis pada service layer dan
+memastikan mekanisme handling error serta kompensasi berjalan dengan benar
+(menggunakan Mock).
+
+```bash
+go test -v ./internal/service/...
+```
+
+### 2. Stress Test (Concurrency)
+
+Untuk memverifikasi bahwa sistem aman dari race condition (overselling) di
+lingkungan nyata, Anda bisa menggunakan script pengujian beban yang tersedia.
 
 1.  **Nonaktifkan Rate Limiter** Ubah konfigurasi di `.envrc` atau environment
     variables agar rate limiter tidak memblokir request pengujian kita:
@@ -213,8 +225,7 @@ bisa menggunakan script pengujian beban yang tersedia.
 
 - Tidak ada pagination untuk list items/reservations.
 - Scheduler berjalan in-process (belum dipisahkan ke worker/queue).
-- Unit test belum mencakup semua layer (fokus pada critical path concurrency
-  test di repository).
+- Unit test belum mencakup semua layer.
 
 <!-- MARKDOWN LINKS & IMAGES -->
 
